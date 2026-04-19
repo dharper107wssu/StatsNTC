@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EPPP Multiplayer Quiz - Stats & Assessment</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        /* Lobby Screen */
+        .lobby-screen {
+            background: white;
+            padding: 50px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .lobby-screen h1 {
+            color: #667eea;
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .lobby-screen p {
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 18px;
+        }
+        .lobby-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 100%;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            margin-top: 10px;
+        }
+        .btn-secondary:hover {
+            background: #f8f9ff;
+        }
+        
+        /* Waiting Room */
+        .waiting-room {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        .room-code {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .room-code h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        .room-code .code {
+            font-size: 48px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            font-family: 'Courier New', monospace;
+        }
+        .players-list {
+            margin-bottom: 30px;
+        }
+        .players-list h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .player-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .player-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        .player-name {
+            flex: 1;
+            font-weight: 600;
+            color: #333;
+        }
+        .player-host {
+            background: #ffd700;
+            color: #333;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        /* Quiz Screen */
+        .quiz-screen {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .quiz-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+        }
+        .quiz-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: white;
+            height: 100%;
+            transition: width 0.3s;
+        }
+        .quiz-content {
+            padding: 40px;
+        }
+        .question-text {
+            font-size: 22px;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .answers-grid {
+            display: grid;
+            gap: 15px;
+        }
+        .answer-btn {
+            padding: 20px;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .answer-btn:hover:not(.disabled) {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateX(5px);
+        }
+        .answer-letter {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .answer-text {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+        }
+        .answer-btn.selected {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+        .answer-btn.selected .answer-letter {
+            background: #764ba2;
+        }
+        .answer-btn.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        /* Answer Reveal */
+        .reveal-section {
+            margin-top: 30px;
+            padding: 30px;
+            background: #f8f9ff;
+            border-radius: 12px;
+            display: none;
+        }
+        .reveal-section.show {
+            display: block;
+        }
+        .reveal-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .reveal-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        .reveal-icon.correct {
+            background: #d1fae5;
+            color: #059669;
+        }
+        .reveal-icon.incorrect {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .reveal-title {
+            flex: 1;
+        }
+        .reveal-title h3 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .reveal-title.correct h3 {
+            color: #059669;
+        }
+        .reveal-title.incorrect h3 {
+            color: #dc2626;
+        }
+        .reveal-title p {
+            color: #666;
+            font-size: 16px;
+        }
+        .info-box {
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+        .info-box.correct-answer {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+        .info-box.trap {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+        .info-box.study {
+            background: #dbeafe;
+            border-color: #3b82f6;
+        }
+        .info-box h4 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .info-box p {
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        /* Scoreboard */
+        .scoreboard {
+            margin-top: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        .scoreboard h4 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .score-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .score-rank {
+            width: 30px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .score-name {
+            flex: 1;
+            font-weight: 600;
+            color: #333;
+        }
+        .score-points {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 18px;
+        }
+        
+        /* Navigation */
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .nav-buttons .btn {
+            flex: 1;
+        }
+        
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Lobby Screen -->
+        <div id="lobbyScreen" class="lobby-screen">
+            <h1>🎯 EPPP Multiplayer Quiz</h1>
+            <p>Stats, Test Construction & Assessment</p>
+            
+            <div class="lobby-form">
+                <div class="form-group">
+                    <label>Your Name</label>
+                    <input type="text" id="playerName" placeholder="Enter your name" maxlength="20">
+                </div>
+                
+                <button class="btn btn-primary" onclick="createRoom()">Create New Room</button>
+                
+                <div style="margin: 30px 0; color: #999; font-weight: 600;">OR</div>
+                
+                <div class="form-group">
+                    <label>Room Code</label>
+                    <input type="text" id="roomCodeInput" placeholder="Enter 4-digit code" maxlength="4" style="text-transform: uppercase;">
+                </div>
+                
+                <button class="btn btn-primary" onclick="joinRoom()">Join Room</button>
+            </div>
+        </div>
+        
+        <!-- Waiting Room -->
+        <div id="waitingRoom" class="waiting-room hidden">
+            <div class="room-code">
+                <h2>Room Code</h2>
+                <div class="code" id="displayRoomCode">----</div>
+                <p style="margin-top: 15px; opacity: 0.9;">Share this code with other players</p>
+            </div>
+            
+            <div class="players-list">
+                <h3>Players (<span id="playerCount">0</span>/4)</h3>
+                <div id="playersList"></div>
+            </div>
+            
+            <button class="btn btn-primary" id="startButton" onclick="startQuiz()">Start Quiz</button>
+            <button class="btn btn-secondary" onclick="leaveRoom()">Leave Room</button>
+        </div>
+        
+        <!-- Quiz Screen -->
+        <div id="quizScreen" class="quiz-screen hidden">
+            <div class="quiz-header">
+                <div class="quiz-progress">
+                    <span>Question <span id="currentQ">1</span> of 20</span>
+                    <span id="playerScoreDisplay">Score: 0</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 5%"></div>
+                </div>
+            </div>
+            
+            <div class="quiz-content">
+                <div class="question-text" id="questionText"></div>
+                
+                <div class="answers-grid" id="answersGrid"></div>
+                
+                <div class="reveal-section" id="revealSection">
+                    <div class="reveal-header">
+                        <div class="reveal-icon" id="revealIcon">✓</div>
+                        <div class="reveal-title" id="revealTitle">
+                            <h3>Correct!</h3>
+                            <p>The correct answer is <strong id="correctAnswerLetter">B</strong></p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box correct-answer">
+                        <h4>📖 Explanation</h4>
+                        <p id="explanationText"></p>
+                    </div>
+                    
+                    <div class="info-box trap">
+                        <h4>⚠️ Common Traps</h4>
+                        <p id="trapsText"></p>
+                    </div>
+                    
+                    <div class="info-box study">
+                        <h4>📚 Study Topics</h4>
+                        <p id="studyText"></p>
+                    </div>
+                    
+                    <div class="scoreboard">
+                        <h4>Current Standings</h4>
+                        <div id="scoreboardList"></div>
+                    </div>
+                </div>
+                
+                <div class="nav-buttons">
+                    <button class="btn btn-primary hidden" id="submitBtn" onclick="submitAnswer()">Submit Answer</button>
+                    <button class="btn btn-primary hidden" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+                    <button class="btn btn-secondary hidden" id="finishBtn" onclick="finishQuiz()">View Final Results</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // EPPP Questions - Stats, Test Construction, Assessment
+        const questions = [
+            {
+                q: "A researcher calculates a 95% confidence interval for a test score. If the standard error of measurement (SEM) is 5 and the obtained score is 100, what is the 95% confidence interval?",
+                o: ["95-105", "90-110", "85-115", "80-120"],
+                c: 1,
+                e: "A 95% confidence interval = ±2 SEM. With SEM of 5, that's ±10 points around the obtained score of 100, giving us 90-110.",
+                t: "Common trap: Using ±1 SEM (which gives 68% CI) or ±3 SEM (which gives 99% CI). Remember: 68% = ±1 SEM, 95% = ±2 SEM, 99% = ±3 SEM.",
+                s: "Confidence intervals, SEM, 68-95-99 rule, true score estimation"
+            },
+            {
+                q: "In classical test theory, which formula correctly represents the relationship between obtained score, true score, and error?",
+                o: ["X = T + E", "T = X + E", "E = X - T", "X = T × E"],
+                c: 0,
+                e: "Classical test theory states: Obtained score (X) = True score (T) + Error (E). This is the fundamental equation.",
+                t: "Don't confuse the components. The obtained score is what we observe; it equals the true score plus random measurement error.",
+                s: "Classical test theory, true score, measurement error, reliability basics"
+            },
+            {
+                q: "A test developer wants to ensure their new anxiety measure is not just measuring general distress. They correlate it with a depression measure and find r = .85. This suggests a problem with:",
+                o: ["Convergent validity", "Discriminant validity", "Content validity", "Face validity"],
+                c: 1,
+                e: "Discriminant (divergent) validity requires that a measure NOT correlate highly with measures of different constructs. High correlation with depression (r=.85) indicates poor discriminant validity.",
+                t: "Convergent validity would WANT high correlations with similar constructs. Discriminant validity requires LOW correlations with different constructs.",
+                s: "Discriminant validity, convergent validity, construct validity, multitrait-multimethod matrix"
+            },
+            {
+                q: "Which reliability coefficient is MOST appropriate for a test measuring a trait that is expected to remain stable over time?",
+                o: ["Split-half reliability", "Test-retest reliability", "Internal consistency", "Inter-rater reliability"],
+                c: 1,
+                e: "Test-retest reliability is specifically designed to assess stability over time, making it ideal for stable traits like personality or intelligence.",
+                t: "Internal consistency (split-half, Cronbach's alpha) measures item homogeneity, not temporal stability.",
+                s: "Test-retest reliability, temporal stability, reliability types, trait measurement"
+            },
+            {
+                q: "The practice of using existing test items to select items for a new test based on their ability to differentiate between criterion groups is called:",
+                o: ["Rational-theoretical approach", "Empirical criterion keying", "Factor analytic approach", "Content validation"],
+                c: 1,
+                e: "Empirical criterion keying (used in MMPI) selects items based on their ability to discriminate between groups (e.g., depressed vs. not depressed), regardless of item content.",
+                t: "Don't confuse with content validation (expert judgment of relevance) or factor analysis (grouping items by statistical relationships).",
+                s: "Empirical criterion keying, MMPI development, test construction methods, criterion groups"
+            },
+            {
+                q: "A researcher finds that scores on a reading comprehension test correlate .70 with future GPA. This is evidence of:",
+                o: ["Concurrent validity", "Predictive validity", "Content validity", "Construct validity"],
+                c: 1,
+                e: "Predictive validity is demonstrated when test scores predict future performance. The time gap (test now, GPA later) is the key indicator.",
+                t: "Concurrent validity would involve measuring both test and criterion at the same time (no time gap).",
+                s: "Predictive validity, criterion-related validity, concurrent validity, temporal prediction"
+            },
+            {
+                q: "Coefficient alpha (Cronbach's alpha) is MOST appropriate for assessing the reliability of:",
+                o: ["Speed tests", "Heterogeneous item tests", "Homogeneous item tests", "Performance-based measures"],
+                c: 2,
+                e: "Cronbach's alpha assesses internal consistency - whether items measuring the same construct yield similar results. It's ideal for homogeneous (similar) items.",
+                t: "Alpha is NOT appropriate for speed tests (where everyone could get all items right given enough time) or highly heterogeneous tests.",
+                s: "Cronbach's alpha, internal consistency, homogeneity, KR-20"
+            },
+            {
+                q: "In Item Response Theory (IRT), the 'b' parameter refers to:",
+                o: ["Item discrimination", "Item difficulty", "Guessing probability", "Item information"],
+                c: 1,
+                e: "In IRT, the 'b' parameter represents item difficulty - the ability level at which there's a 50% chance of correct response. 'a' = discrimination, 'c' = guessing.",
+                t: "Don't confuse IRT parameters: a = discrimination (how well it differentiates), b = difficulty (ability level needed), c = guessing (lower asymptote).",
+                s: "Item Response Theory, IRT parameters, item difficulty, item discrimination, item characteristic curve"
+            },
+            {
+                q: "A selection test has a validity coefficient of .40 and a base rate of 50%. To maximize the utility of this test, you should:",
+                o: ["Lower the cutoff score to increase sensitivity", "Raise the cutoff score to reduce false positives", "Use it when the selection ratio is high (many positions)", "Use it when the selection ratio is low (few positions)"],
+                c: 3,
+                e: "Test utility is maximized when the selection ratio is LOW (few positions, many applicants). This allows you to be highly selective and the test's predictive power matters most.",
+                t: "High selection ratio (many positions) means you hire most applicants anyway, so test adds little value. Low ratio = more selective = test matters more.",
+                s: "Test utility, selection ratio, base rate, Taylor-Russell tables, incremental validity"
+            },
+            {
+                q: "The standard error of estimate (SEE) is used to construct a confidence interval around:",
+                o: ["An obtained test score", "A true score", "A predicted criterion score", "A reliability coefficient"],
+                c: 2,
+                e: "SEE is used in regression to build confidence intervals around PREDICTED criterion scores (e.g., predicted GPA). SEM is for obtained test scores.",
+                t: "Don't confuse SEM (standard error of measurement - for test scores) with SEE (standard error of estimate - for predicted criterion values).",
+                s: "Standard error of estimate, regression, prediction intervals, SEM vs SEE"
+            },
+            {
+                q: "Which statistic would be MOST appropriate for determining whether a test has adverse impact in hiring?",
+                o: ["Point-biserial correlation", "Four-fifths rule", "Cohen's d", "Phi coefficient"],
+                c: 1,
+                e: "The four-fifths (80%) rule is the EEOC guideline: if the selection rate for a protected group is less than 80% of the rate for the majority group, adverse impact is indicated.",
+                t: "Four-fifths rule is specifically for adverse impact. Cohen's d measures effect size, not selection rates.",
+                s: "Adverse impact, four-fifths rule, EEOC guidelines, selection fairness, disparate impact"
+            },
+            {
+                q: "A researcher conducts a factor analysis and decides to retain factors with eigenvalues greater than 1.0. This decision rule is called:",
+                o: ["Scree test", "Kaiser criterion", "Varimax rotation", "Parallel analysis"],
+                c: 1,
+                e: "The Kaiser criterion (Kaiser-Guttman rule) retains factors with eigenvalues >1.0. While commonly used, it often overestimates the number of factors.",
+                t: "Scree test is a visual method (looking for the 'elbow' in a plot). Kaiser is the eigenvalue >1 rule.",
+                s: "Factor analysis, eigenvalues, Kaiser criterion, scree plot, factor retention"
+            },
+            {
+                q: "In a normal distribution, what percentage of scores fall between -1 and +1 standard deviations from the mean?",
+                o: ["50%", "68%", "95%", "99%"],
+                c: 1,
+                e: "In a normal distribution: ±1 SD = 68%, ±2 SD = 95%, ±3 SD = 99%. This is the empirical rule.",
+                t: "Don't mix up the percentages. 95% is ±2 SD, 99% is ±3 SD. 68% is ±1 SD.",
+                s: "Normal distribution, standard deviation, empirical rule, 68-95-99 rule, z-scores"
+            },
+            {
+                q: "Criterion contamination occurs when:",
+                o: ["The predictor is unreliable", "Raters know predictor scores when rating criterion", "The criterion has low validity", "Multiple predictors are highly correlated"],
+                c: 1,
+                e: "Criterion contamination: raters' knowledge of predictor scores influences their criterion ratings, artificially inflating validity coefficients.",
+                t: "Criterion deficiency = not measuring all aspects of criterion. Criterion contamination = bias from knowing predictor scores.",
+                s: "Criterion contamination, criterion deficiency, bias in validation, rater bias"
+            },
+            {
+                q: "Which index is BEST for evaluating whether a test item effectively discriminates between high and low performers?",
+                o: ["Item difficulty (p-value)", "Item-total correlation", "Item discrimination index (D)", "Cronbach's alpha if item deleted"],
+                c: 2,
+                e: "The discrimination index (D) compares the proportion of high scorers vs. low scorers who answered correctly. D values should be positive and ideally >.30.",
+                t: "Item difficulty (p) tells you how many got it right, not whether it discriminates. Discrimination index tells you if high performers do better on the item.",
+                s: "Item discrimination, item difficulty, item analysis, D-index, upper-lower discrimination"
+            },
+            {
+                q: "A researcher wants to determine if two different raters produce similar ratings on a behavioral observation scale. The MOST appropriate reliability coefficient is:",
+                o: ["Test-retest", "Alternate forms", "Inter-rater (inter-observer)", "Split-half"],
+                c: 2,
+                e: "Inter-rater (inter-observer) reliability assesses agreement between different raters/observers. Commonly measured with ICC, Cohen's kappa, or percent agreement.",
+                t: "Test-retest is for stability over time. Inter-rater is for consistency across raters.",
+                s: "Inter-rater reliability, inter-observer agreement, Cohen's kappa, ICC, behavioral observation"
+            },
+            {
+                q: "In regression analysis, the proportion of variance in the criterion accounted for by the predictor is indicated by:",
+                o: ["The correlation coefficient (r)", "The coefficient of determination (r²)", "The regression coefficient (b)", "The standard error of estimate"],
+                c: 1,
+                e: "r² (coefficient of determination) indicates the proportion of variance explained. If r = .70, then r² = .49, meaning 49% of variance is explained.",
+                t: "Don't confuse r (correlation) with r² (variance explained). Always square r to get proportion of variance.",
+                s: "Coefficient of determination, r-squared, variance explained, regression, shared variance"
+            },
+            {
+                q: "The Spearman-Brown formula is used to:",
+                o: ["Correct for restriction of range", "Estimate reliability after changing test length", "Calculate inter-rater reliability", "Adjust for attenuation due to unreliability"],
+                c: 1,
+                e: "Spearman-Brown predicts how reliability changes when you lengthen or shorten a test. Doubling test length doesn't double reliability - it follows the Spearman-Brown formula.",
+                t: "Adding items generally increases reliability, but not linearly. Spearman-Brown gives the precise estimate.",
+                s: "Spearman-Brown formula, test length and reliability, split-half correction, reliability estimation"
+            },
+            {
+                q: "A test with high sensitivity and low specificity will result in:",
+                o: ["Many false negatives, few false positives", "Few false negatives, many false positives", "Balanced false positives and negatives", "High overall accuracy"],
+                c: 1,
+                e: "High sensitivity = catches most true positives (few false negatives). Low specificity = many false positives. Good for screening when you don't want to miss cases.",
+                t: "Sensitivity = true positive rate. Specificity = true negative rate. High sensitivity/low specificity = over-identifies (many false alarms).",
+                s: "Sensitivity, specificity, false positives, false negatives, screening tests, diagnostic accuracy"
+            },
+            {
+                q: "In developing a new intelligence test, a researcher correlates it with the WAIS-IV and obtains r = .82. This provides evidence of:",
+                o: ["Predictive validity", "Concurrent validity", "Face validity", "Incremental validity"],
+                c: 1,
+                e: "Concurrent validity: both measures administered at the same time, correlated with an established criterion (WAIS-IV). No time gap = concurrent, not predictive.",
+                t: "Predictive validity requires a time gap between predictor and criterion. Same time = concurrent validity.",
+                s: "Concurrent validity, criterion-related validity, convergent validity, test validation"
+            }
+        ];
+        
+        // Game State
+        let gameState = {
+            roomCode: null,
+            players: [],
+            isHost: false,
+            currentPlayer: null,
+            currentQuestion: 0,
+            selectedAnswer: null,
+            allAnswersIn: false,
+            scores: {}
+        };
+        
+        // Room Management (Simulated - in real app would use WebSockets/Firebase)
+        function createRoom() {
+            const name = document.getElementById('playerName').value.trim();
+            if (!name) {
+                alert('Please enter your name');
+                return;
+            }
+            
+            gameState.roomCode = generateRoomCode();
+            gameState.isHost = true;
+            gameState.currentPlayer = name;
+            gameState.players = [{ name: name, isHost: true, score: 0 }];
+            gameState.scores[name] = 0;
+            
+            showWaitingRoom();
+        }
+        
+        function joinRoom() {
+            const name = document.getElementById('playerName').value.trim();
+            const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+            
+            if (!name) {
+                alert('Please enter your name');
+                return;
+            }
+            if (!code || code.length !== 4) {
+                alert('Please enter a valid 4-digit room code');
+                return;
+            }
+            
+            // Simulated join - in real app would check if room exists
+            gameState.roomCode = code;
+            gameState.isHost = false;
+            gameState.currentPlayer = name;
+            
+            // Simulate existing room with host
+            if (gameState.players.length === 0) {
+                gameState.players = [{ name: 'Host Player', isHost: true, score: 0 }];
+                gameState.scores['Host Player'] = 0;
+            }
+            
+            gameState.players.push({ name: name, isHost: false, score: 0 });
+            gameState.scores[name] = 0;
+            
+            showWaitingRoom();
+        }
+        
+        function generateRoomCode() {
+            return Math.random().toString(36).substring(2, 6).toUpperCase();
+        }
+        
+        function showWaitingRoom() {
+            document.getElementById('lobbyScreen').classList.add('hidden');
+            document.getElementById('waitingRoom').classList.remove('hidden');
+            document.getElementById('displayRoomCode').textContent = gameState.roomCode;
+            updatePlayersList();
+            
+            // Only host can start
+            if (!gameState.isHost) {
+                document.getElementById('startButton').style.display = 'none';
+            }
+        }
+        
+        function updatePlayersList() {
+            const list = document.getElementById('playersList');
+            const count = document.getElementById('playerCount');
+            
+            count.textContent = gameState.players.length;
+            list.innerHTML = gameState.players.map(p => `
+                <div class="player-item">
+                    <div class="player-avatar">${p.name.charAt(0).toUpperCase()}</div>
+                    <div class="player-name">${p.name}</div>
+                    ${p.isHost ? '<span class="player-host">HOST</span>' : ''}
+                </div>
+            `).join('');
+        }
+        
+        function leaveRoom() {
+            location.reload();
+        }
+        
+        // Quiz Functions
+        function startQuiz() {
+            document.getElementById('waitingRoom').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            loadQuestion();
+        }
+        
+        function loadQuestion() {
+            const q = questions[gameState.currentQuestion];
+            
+            document.getElementById('currentQ').textContent = gameState.currentQuestion + 1;
+            document.getElementById('progressFill').style.width = ((gameState.currentQuestion + 1) / 20 * 100) + '%';
+            document.getElementById('playerScoreDisplay').textContent = `Score: ${gameState.scores[gameState.currentPlayer]}`;
+            
+            document.getElementById('questionText').textContent = q.q;
+            
+            const grid = document.getElementById('answersGrid');
+            grid.innerHTML = q.o.map((option, idx) => `
+                <button class="answer-btn" onclick="selectAnswer(${idx})">
+                    <div class="answer-letter">${String.fromCharCode(65 + idx)}</div>
+                    <div class="answer-text">${option}</div>
+                </button>
+            `).join('');
+            
+            document.getElementById('revealSection').classList.remove('show');
+            document.getElementById('submitBtn').classList.remove('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+            document.getElementById('finishBtn').classList.add('hidden');
+            
+            gameState.selectedAnswer = null;
+        }
+        
+        function selectAnswer(idx) {
+            if (document.getElementById('revealSection').classList.contains('show')) return;
+            
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            buttons[idx].classList.add('selected');
+            
+            gameState.selectedAnswer = idx;
+        }
+        
+        function submitAnswer() {
+            if (gameState.selectedAnswer === null) {
+                alert('Please select an answer');
+                return;
+            }
+            
+            const q = questions[gameState.currentQuestion];
+            const correct = gameState.selectedAnswer === q.c;
+            
+            if (correct) {
+                gameState.scores[gameState.currentPlayer]++;
+            }
+            
+            showReveal(correct, q);
+            
+            // Disable answer buttons
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.classList.add('disabled');
+                btn.onclick = null;
+            });
+            
+            document.getElementById('submitBtn').classList.add('hidden');
+            
+            if (gameState.currentQuestion < 19) {
+                document.getElementById('nextBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('finishBtn').classList.remove('hidden');
+            }
+        }
+        
+        function showReveal(correct, q) {
+            const reveal = document.getElementById('revealSection');
+            const icon = document.getElementById('revealIcon');
+            const title = document.getElementById('revealTitle');
+            
+            icon.textContent = correct ? '✓' : '✗';
+            icon.className = 'reveal-icon ' + (correct ? 'correct' : 'incorrect');
+            title.className = 'reveal-title ' + (correct ? 'correct' : 'incorrect');
+            title.querySelector('h3').textContent = correct ? 'Correct!' : 'Incorrect';
+            title.querySelector('p').innerHTML = `The correct answer is <strong>${String.fromCharCode(65 + q.c)}</strong>`;
+            
+            document.getElementById('explanationText').textContent = q.e;
+            document.getElementById('trapsText').textContent = q.t;
+            document.getElementById('studyText').textContent = q.s;
+            
+            updateScoreboard();
+            reveal.classList.add('show');
+        }
+        
+        function updateScoreboard() {
+            const list = document.getElementById('scoreboardList');
+            const sorted = gameState.players
+                .map(p => ({ name: p.name, score: gameState.scores[p.name] || 0 }))
+                .sort((a, b) => b.score - a.score);
+            
+            list.innerHTML = sorted.map((p, idx) => `
+                <div class="score-item">
+                    <div class="score-rank">${idx + 1}</div>
+                    <div class="score-name">${p.name}${p.name === gameState.currentPlayer ? ' (You)' : ''}</div>
+                    <div class="score-points">${p.score}</div>
+                </div>
+            `).join('');
+        }
+        
+        function nextQuestion() {
+            gameState.currentQuestion++;
+            loadQuestion();
+        }
+        
+        function finishQuiz() {
+            const finalScore = gameState.scores[gameState.currentPlayer];
+            const percentage = (finalScore / 20 * 100).toFixed(0);
+            
+            alert(`Quiz Complete!\n\nYour Final Score: ${finalScore}/20 (${percentage}%)\n\nGreat work studying for the EPPP!`);
+            location.reload();
+        }
+    </script>
+</body>
+</html>
